@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.springBoot.jpa.h2.docs.CommonErrorResponses;
+import com.example.springBoot.jpa.h2.docs.ConflictResponse;
+import com.example.springBoot.jpa.h2.docs.ForbiddenResponse;
+import com.example.springBoot.jpa.h2.docs.NotFoundResponse;
 import com.example.springBoot.jpa.h2.dto.PagedResponse;
 import com.example.springBoot.jpa.h2.dto.ProductPatchRequest;
 import com.example.springBoot.jpa.h2.dto.ProductRequest;
@@ -72,6 +75,7 @@ public class ProductController {
 	// POST (Create): http://localhost:8080/api/products
 	@PostMapping(consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.CREATED)
+	@ConflictResponse @ForbiddenResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> 
 				createProduct(@Valid @RequestBody ProductRequest product) {
 		ProductResponse saved = productService.addProduct(product);
@@ -82,6 +86,7 @@ public class ProductController {
 	// GET by ID : http://localhost:8080/api/products/1
 	@GetMapping("/{id}")
 	@ResponseStatus(HttpStatus.OK)
+	@NotFoundResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> getById(@PathVariable Long id) {
 		ProductResponse product = productService.getProductById(id);
 		return ResponseEntity.ok(ApiResponse.success("Products fetched successfully", product));
@@ -92,6 +97,7 @@ public class ProductController {
 	// PUT (Update): http://localhost:8080/api/products/1
 	@PutMapping(path = "/{id}", consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.OK)
+	@ConflictResponse @ForbiddenResponse @NotFoundResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(@PathVariable Long id,
 			@Valid @RequestBody ProductRequest productRequest) {
 		ProductResponse updated = productService.updateProduct(id, productRequest);
@@ -101,6 +107,7 @@ public class ProductController {
 	// DELETE : http://localhost:8080/api/products/1
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.OK)
+	@ForbiddenResponse @NotFoundResponse
 	public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
 		productService.deleteProduct(id);
 //		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
@@ -177,6 +184,7 @@ public class ProductController {
 	@PatchMapping(path = "/{id}", 
 			consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.OK)
+	@ConflictResponse  @ForbiddenResponse @NotFoundResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> patchProduct(@PathVariable Long id,
 			@Valid @RequestBody ProductPatchRequest patchRequest) {
 		ProductResponse updated = productService.patchProduct(id, patchRequest);
