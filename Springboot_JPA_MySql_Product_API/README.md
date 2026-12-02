@@ -351,45 +351,45 @@ Sample error (404):
 ```
 src/main/
 ├── java/com/example/
-├── ProductApiApplication.java                     # @SpringBootApplication entry point
-└── springBoot/jpa/h2/
-│     ├── DataSeeder.java                            # CommandLineRunner seeding ~60 products (profile "!test")
-│     ├── config/
-│     │   ├── SecurityConfig.java                    # Filter chain, users, password encoder
-│     │   ├── RestAuthenticationEntryPoint.java      # 401 → ErrorResponse (JSON/XML)
-│     │   ├── RestAccessDeniedHandler.java           # 403 → ErrorResponse (JSON/XML)
-│     │   ├── JsonConfig.java                        # Jackson JSON mapper customization
-│ │ │     │   ├── XmlConfig.java                         # Jackson XML mapper customization
-│ │     │   └── OpenApiConfig.java                     # Authentication using Http Basic for springdoc
-    ├── controller/
-    │   └── ProductController.java                 # All REST endpoints
-    ├── docs/
-    │   ├── CommonErrorResponses.java              # Reusable 401 + 500 (class-level)
-    │   ├── NotFoundResponse.java                  # Reusable 404
-    │   ├── BadRequestResponse.java                # Reusable 400
-    │   ├── ConflictResponse.java                  # Reusable 409
-    │   └── ForbiddenResponse.java                 # Reusable 403
-    ├── dto/
-    │   ├── ProductRequest.java                    # Create/update payload (validated)
-    │   ├── ProductPatchRequest.java               # Partial-update payload (all fields optional)
-    │   ├── ProductResponse.java                   # Outgoing DTO with fromEntity() mapper
-    │   ├── PagedResponse.java                     # Pagination envelope { Content, Page }
-    │   └── PageInfo.java                          # Page metadata { Size, Number, TotalElements, TotalPages }
-    ├── exceptions/
-    │   ├── GlobalExceptionHandler.java            # @RestControllerAdvice for all errors
-    │   ├── ErrorResponse.java                     # Shared error envelope
-    │   ├── ResourceNotFoundException.java         # → 404
-    │   ├── ResourceConflictException.java         # → 409
-    │   └── BadRequestException.java               # → 400
-    ├── model/
-    │   ├── Product.java                           # JPA entity (@JsonRootName "Product")
-    │   └── ApiResponse.java                       # Success envelope { Success, Message, Data, Timestamp }
-    └── service/
-        └── ProductService.java                    # Business logic, transactions, logging
-	└── resources/
-    ├── application.properties             # Default / local configuration
-    ├── application-prod.properties        # Production overrides (disables Swagger/OpenAPI)
-    └── application-test.properties        # Test profile configuration	
+│   ├── ProductApiApplication.java                 # @SpringBootApplication entry point
+│   └── springBoot/jpa/h2/
+│       ├── DataSeeder.java                        # CommandLineRunner seeding ~60 products (profile "!test")
+│       ├── config/
+│       │   ├── SecurityConfig.java                # Filter chain, users, password encoder
+│       │   ├── RestAuthenticationEntryPoint.java  # 401 → ErrorResponse (JSON/XML)
+│       │   ├── RestAccessDeniedHandler.java       # 403 → ErrorResponse (JSON/XML)
+│       │   ├── JsonConfig.java                    # Jackson JSON mapper customization
+│       │   ├── XmlConfig.java                     # Jackson XML mapper customization
+│       │   └── OpenApiConfig.java                 # Authentication using Http Basic for springdoc
+│       ├── controller/
+│       │   └── ProductController.java             # All REST endpoints
+│       ├── docs/
+│       │   ├── CommonErrorResponses.java          # Reusable 401 + 500 (class-level)
+│       │   ├── NotFoundResponse.java              # Reusable 404
+│       │   ├── BadRequestResponse.java            # Reusable 400
+│       │   ├── ConflictResponse.java              # Reusable 409
+│       │   └── ForbiddenResponse.java             # Reusable 403
+│       ├── dto/
+│       │   ├── ProductRequest.java                # Create/update payload (validated)
+│       │   ├── ProductPatchRequest.java           # Partial-update payload (all fields optional)
+│       │   ├── ProductResponse.java               # Outgoing DTO with fromEntity() mapper
+│       │   ├── PagedResponse.java                 # Pagination envelope { Content, Page }
+│       │   └── PageInfo.java                      # Page metadata { Size, Number, TotalElements, TotalPages }
+│       ├── exceptions/
+│       │   ├── GlobalExceptionHandler.java        # @RestControllerAdvice for all errors
+│       │   ├── ErrorResponse.java                 # Shared error envelope
+│       │   ├── ResourceNotFoundException.java     # → 404
+│       │   ├── ResourceConflictException.java     # → 409
+│       │   └── BadRequestException.java           # → 400
+│       ├── model/
+│       │   ├── Product.java                       # JPA entity (@JsonRootName "Product")
+│       │   └── ApiResponse.java                   # Success envelope { Success, Message, Data, Timestamp }
+│       └── service/
+│           └── ProductService.java                # Business logic, transactions, logging
+└── resources/
+    ├── application.properties                     # Default / local configuration
+    ├── application-prod.properties                # Production overrides (disables Swagger/OpenAPI)
+    └── application-test.properties                # Test profile configuration	
 ```
 
 ---
@@ -470,29 +470,3 @@ Run everything with:
 ```bash
 mvn test
 ```
-
----
-
-## 🎯 Design Decisions Worth Noting
-
-- **DTOs everywhere** — entities never cross the API boundary; `ProductResponse.fromEntity(entity)` is the single mapping point
-- **Exceptions instead of `Optional` leakage** — the service guarantees "if this method returns, the product exists"; the controller stays free of 404 plumbing
-- **Envelope consistency** — success, business errors *and* security errors (401/403) all speak the same PascalCase envelope, in JSON and XML
-- **Custom pagination envelope** — the `/paged` endpoint maps Spring Data's `Page` into `PagedResponse` (`Content` + `Page` metadata), so paginated output follows the same PascalCase conventions as everything else
-- **Duplicate checks in two layers** — friendly 409 from the service, plus `DataIntegrityViolationException` handling as a safety net if the race slips through to the DB unique constraint
-- **Reusable OpenAPI annotations** — one composed annotation per error status keeps controller method signatures tidy and the docs consistent
-- **Logging discipline** — SLF4J placeholders with matching arguments; `request.getDescription(false)` logs only the URI, never the client's session details
-- **`@Component` vs `@Bean`** — `@Component` on classes the project owns (entry point, handlers); `@Bean` for objects it constructs/configures itself (`BCryptPasswordEncoder`, the filter chain)
-
-## 🔮 Possible Next Steps
-
-- Swap the in-memory `UserDetailsService` for a database-backed one (a `users` entity/repository mirroring `ProductRepository`)
-- Move from HTTP Basic to **JWT** authentication for a more realistic public-API setup
-- Add actuator health/metrics endpoints with appropriate security rules
-- Layer in integration tests for the remaining write paths, and Testcontainers when moving to a real database
-
----
-
-## 📄 License
-
-Choose and add a license appropriate for your project (e.g. MIT, Apache 2.0).
