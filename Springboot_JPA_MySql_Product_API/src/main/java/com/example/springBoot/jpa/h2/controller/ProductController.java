@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.springBoot.jpa.h2.docs.BadRequestResponse;
 import com.example.springBoot.jpa.h2.docs.CommonErrorResponses;
 import com.example.springBoot.jpa.h2.docs.ConflictResponse;
 import com.example.springBoot.jpa.h2.docs.ForbiddenResponse;
@@ -75,7 +76,7 @@ public class ProductController {
 	// POST (Create): http://localhost:8080/api/products
 	@PostMapping(consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.CREATED)
-	@ConflictResponse @ForbiddenResponse
+	@ConflictResponse @ForbiddenResponse @BadRequestResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> 
 				createProduct(@Valid @RequestBody ProductRequest product) {
 		ProductResponse saved = productService.addProduct(product);
@@ -86,7 +87,7 @@ public class ProductController {
 	// GET by ID : http://localhost:8080/api/products/1
 	@GetMapping("/{id}")
 	@ResponseStatus(HttpStatus.OK)
-	@NotFoundResponse
+	@NotFoundResponse @BadRequestResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> getById(@PathVariable Long id) {
 		ProductResponse product = productService.getProductById(id);
 		return ResponseEntity.ok(ApiResponse.success("Products fetched successfully", product));
@@ -97,7 +98,7 @@ public class ProductController {
 	// PUT (Update): http://localhost:8080/api/products/1
 	@PutMapping(path = "/{id}", consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.OK)
-	@ConflictResponse @ForbiddenResponse @NotFoundResponse
+	@ConflictResponse @ForbiddenResponse @NotFoundResponse @BadRequestResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(@PathVariable Long id,
 			@Valid @RequestBody ProductRequest productRequest) {
 		ProductResponse updated = productService.updateProduct(id, productRequest);
@@ -107,7 +108,7 @@ public class ProductController {
 	// DELETE : http://localhost:8080/api/products/1
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.OK)
-	@ForbiddenResponse @NotFoundResponse
+	@ForbiddenResponse @NotFoundResponse @BadRequestResponse
 	public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
 		productService.deleteProduct(id);
 //		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
@@ -121,6 +122,7 @@ public class ProductController {
 	// Search endpoint: http://localhost:8080/api/products/search?productName=mouse
     @GetMapping("/search")
     @ResponseStatus(HttpStatus.OK)
+    @BadRequestResponse
 	public ResponseEntity<ApiResponse<List<ProductResponse>>> 
     			searchProductsByName(@RequestParam String productName) {
 		if(productName.isBlank()) {
@@ -142,6 +144,7 @@ public class ProductController {
     // Filter by max price: http://localhost:8080/api/products/filter?maxPrice=50.0
     @GetMapping("/filter")
     @ResponseStatus(HttpStatus.OK)
+    @BadRequestResponse
     public ResponseEntity<ApiResponse<List<ProductResponse>>> 
     		filterByMaxPrice(@RequestParam BigDecimal maxPrice) {
          List<ProductResponse> filterByMaxPrice = productService.filterByMaxPrice(maxPrice);
@@ -152,6 +155,7 @@ public class ProductController {
     // Price range filter: http://localhost:8080/api/products/range?min=20&max=100
     @GetMapping("/range")
     @ResponseStatus(HttpStatus.OK)
+    @BadRequestResponse
     public ResponseEntity<ApiResponse<List<ProductResponse>>> 
     		filterByRange(@RequestParam BigDecimal min, @RequestParam BigDecimal max) {
         return ResponseEntity.ok(ApiResponse.success(
@@ -167,6 +171,7 @@ public class ProductController {
 	// URL: http://localhost:8080/api/products/paged?page=0&size=3&sort=price,desc
 	@GetMapping("/paged")
 	@ResponseStatus(HttpStatus.OK)
+	 @BadRequestResponse
 	public ResponseEntity<ApiResponse<PagedResponse<ProductResponse>>> 
 			getProductsPaged(@PageableDefault(page = 0, size = 5, sort = "id") @ParameterObject
 					Pageable pageable) {
@@ -184,7 +189,7 @@ public class ProductController {
 	@PatchMapping(path = "/{id}", 
 			consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
 	@ResponseStatus(HttpStatus.OK)
-	@ConflictResponse  @ForbiddenResponse @NotFoundResponse
+	@ConflictResponse  @ForbiddenResponse @NotFoundResponse @BadRequestResponse
 	public ResponseEntity<ApiResponse<ProductResponse>> patchProduct(@PathVariable Long id,
 			@Valid @RequestBody ProductPatchRequest patchRequest) {
 		ProductResponse updated = productService.patchProduct(id, patchRequest);
