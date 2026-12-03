@@ -13,3 +13,9 @@ if configured as %C{1}).
 # %L: The exact line number in the source code where log.info(...) or log.error(...) was executed.
 
 # %m%n: The log message followed by a system newline.
+
+# What validate does: at startup, Hibernate compares what your entities expect (table and column names, column types) 
+with what the database really has, and refuses to start if they don't match. It never changes anything. Together with 
+Flyway, the rule becomes: Flyway owns the schema, Hibernate only checks it.
+So the script (flyway script e.g – V1__name_of_Script.sql file) and the entity can't drift apart unnoticed.
+#spring.jpa.hibernate.ddl-auto=validate
